@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+
+# set the Bluetooth public address
+set -u
+ADDR=${1:?usage: bt-set-addr XX:XX:XX:XX:XX:XX}
+SYSFS=${BT_SYSFS:-/sys/class/bluetooth}
+IDX=0
+
+# wait for the controller to exist
+echo $ADDR
+for _ in $(seq 1 10); do
+    [ -e "$SYSFS/hci$IDX" ] && break
+    sleep 0.5
+done
+[ -e "$SYSFS/hci$IDX" ] || {
+    echo "bt-set-addr: hci$IDX did not appear" >&2
+    exit 1
+}
+
+# set the Bluetooth address with retries
+for _ in $(seq 1 20); do
+    btmgmt --index "$IDX" power off >/dev/null 2>&1
+    btmgmt --index "$IDX" public-addr "$ADDR" >/dev/null 2>&1
+    btmgmt --index "$IDX" power on >/dev/null 2>&1
+    if btmgmt --index "$IDX" info 2>/dev/null | grep -qi "$ADDR"; then
+        echo "bt-set-addr: hci$IDX now uses $ADDR" >&2
+        exit 0
+    fi
+    sleep 0.5
+done
