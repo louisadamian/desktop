@@ -1,0 +1,11 @@
+[Unit]
+Description=Set Bluetooth Mac Address
+ConditionPathIsDirectory=/sys/class/bluetooth
+Before=bluetooth.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/bt-set-addr
+
+[Install]
+WantedBy=bluetooth.service
