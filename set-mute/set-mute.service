@@ -1,0 +1,12 @@
+# mute the default audio output on boot (for systems with wireplumber)
+
+[Unit]
+Description=Mute default audio sink on startup
+After=wireplumber.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/wpctl set-mute @DEFAULT_AUDIO_SINK@ 1
+
+[Install]
+WantedBy=default.target
